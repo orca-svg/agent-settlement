@@ -1,0 +1,57 @@
+{
+  "semanticSegments": [
+    {
+      "startTime": "2026-11-08T09:10:00.000+09:00",
+      "endTime": "2026-11-08T18:20:00.000+09:00",
+      "startTimeTimezoneUtcOffsetMinutes": 540,
+      "endTimeTimezoneUtcOffsetMinutes": 540,
+      "visit": { "hierarchyLevel": 0, "probability": 0.93, "topCandidate": { "placeId": "SAMPLE-usj", "semanticType": "UNKNOWN", "probability": 0.9, "placeLocation": { "latLng": "34.6654°, 135.4323°" } } }
+    },
+    {
+      "startTime": "2026-11-08T18:20:00.000+09:00",
+      "endTime": "2026-11-08T19:00:00.000+09:00",
+      "startTimeTimezoneUtcOffsetMinutes": 540,
+      "endTimeTimezoneUtcOffsetMinutes": 540,
+      "activity": { "start": { "latLng": "34.6654°, 135.4323°" }, "end": { "latLng": "34.6659°, 135.5003°" }, "topCandidate": { "type": "IN_SUBWAY" } }
+    },
+    {
+      "startTime": "2026-11-08T19:00:00.000+09:00",
+      "endTime": "2026-11-08T21:40:00.000+09:00",
+      "startTimeTimezoneUtcOffsetMinutes": 540,
+      "endTimeTimezoneUtcOffsetMinutes": 540,
+      "visit": { "hierarchyLevel": 0, "probability": 0.9, "topCandidate": { "placeId": "SAMPLE-hotel", "semanticType": "UNKNOWN", "probability": 0.88, "placeLocation": { "latLng": "34.6659°, 135.5003°" } } }
+    },
+    {
+      "startTime": "2026-11-08T21:40:00.000+09:00",
+      "endTime": "2026-11-08T21:58:00.000+09:00",
+      "startTimeTimezoneUtcOffsetMinutes": 540,
+      "endTimeTimezoneUtcOffsetMinutes": 540,
+      "activity": { "start": { "latLng": "34.6659°, 135.5003°" }, "end": { "latLng": "34.6687°, 135.5019°" }, "topCandidate": { "type": "WALKING" } }
+    },
+    {
+      "startTime": "2026-11-08T21:58:00.000+09:00",
+      "endTime": "2026-11-08T22:55:00.000+09:00",
+      "startTimeTimezoneUtcOffsetMinutes": 540,
+      "endTimeTimezoneUtcOffsetMinutes": 540,
+      "visit": { "hierarchyLevel": 0, "probability": 0.88, "topCandidate": { "placeId": "SAMPLE-bar", "semanticType": "UNKNOWN", "probability": 0.8, "placeLocation": { "latLng": "34.6687°, 135.5019°" } } }
+    },
+    {
+      "startTime": "2026-11-08T22:55:00.000+09:00",
+      "endTime": "2026-11-08T23:08:00.000+09:00",
+      "startTimeTimezoneUtcOffsetMinutes": 540,
+      "endTimeTimezoneUtcOffsetMinutes": 540,
+      "activity": { "start": { "latLng": "34.6687°, 135.5019°" }, "end": { "latLng": "34.6659°, 135.5003°" }, "topCandidate": { "type": "WALKING" } },
+      "timelinePath": [{ "point": "34.6672°, 135.5011°", "time": "2026-11-08T23:01:00.000+09:00" }]
+    },
+    {
+      "startTime": "2026-11-08T23:08:00.000+09:00",
+      "endTime": "2026-11-09T08:40:00.000+09:00",
+      "startTimeTimezoneUtcOffsetMinutes": 540,
+      "endTimeTimezoneUtcOffsetMinutes": 540,
+      "visit": { "hierarchyLevel": 0, "probability": 0.95, "topCandidate": { "placeId": "SAMPLE-hotel", "semanticType": "UNKNOWN", "probability": 0.9, "placeLocation": { "latLng": "34.6659°, 135.5003°" } } }
+    }
+  ],
+  "userLocationProfile": {
+    "frequentPlaces": [{ "placeId": "SAMPLE-home-seoul", "placeLocation": "37.5665°, 126.9780°", "label": "HOME" }]
+  }
+}

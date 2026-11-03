@@ -5,6 +5,7 @@ import { reduceMotion } from './motion.js';
 import { esc, chip, avatarHtml, topic, subj, tile, CHEVRON, CHECK, ARROW, logItemHtml, createSheet, mountSegs, resetSegs, mountSliders, segArrowKeys, whose, restNote, allocLabel } from './ui.js';
 import { API_BASE } from './api.js';
 import { createLogPop } from './log-pop.js';
+import { readVisits, departure, timelineSummary, expenseWindow, kstTime } from './timeline.js';
 
 const PEOPLE = ROOM.members.map((m) => m.uid);
 const TRIP = { title: ROOM.name, dates: ROOM.dates, agreedPolicy: ROOM.policy, agreedAt: ROOM.agreedAt };
@@ -36,6 +37,7 @@ const fresh = () => ({
   log: [],
   clock: START,
   sheet: null,
+  timeline: null, // 이의 시트에서 타임라인 파일로 위치 근거를 확인해 본 결과
 });
 let state = fresh();
 let config = { mode: 'unknown' };
@@ -259,6 +261,7 @@ function act(name, d) {
     case 'pay': return pay(d.p);
     case 'open-exp': return openSheet('expense', d.id);
     case 'open-dispute': return openSheet('dispute');
+    case 'timeline-sample': return checkTimeline(async () => (await fetch('samples/timeline-minsu.json')).json(), 'sample');
     case 'open-payer': return openSheet('payer', d.p);
     case 'close-sheet': return closeSheet();
     case 'policy': state.preview = d.id; return render();
@@ -556,6 +559,38 @@ function expenseSheet(id) {
   };
 }
 
+// #7 위치 근거: 민수는 이의를 낼 때 휴대폰 Google 지도의 타임라인 파일을 골랐고, 비서는 2차 바 시간대만 읽어 한 줄로 보냈다.
+// 체험자는 같은 과정을 샘플 파일이나 자기 파일로 해 볼 수 있다. 파일은 이 브라우저에서만 읽는다(public/timeline.js)
+async function checkTimeline(load, source) {
+  const bar = byId(DISPUTE.expense);
+  state.timeline = { state: 'reading' };
+  render();
+  try {
+    const visits = readVisits(await load());
+    const result = departure(visits, bar);
+    state.timeline = result ? { state: 'found', source, count: visits.length, summary: timelineSummary(result, bar) } : { state: 'none', source, count: visits.length };
+  } catch (err) {
+    state.timeline = { state: 'error', message: err instanceof SyntaxError ? 'JSON 파일이 아니에요. 휴대폰 Google 지도에서 내보낸 타임라인 파일을 골라 주세요.' : err.message };
+  }
+  render();
+}
+
+function timelineSection(bar) {
+  const { from, until } = expenseWindow(bar);
+  const tl = state.timeline;
+  const who = tl?.source === 'sample' ? '민수의 샘플 파일' : '고른 파일';
+  const result = !tl ? ''
+    : tl.state === 'reading' ? '<div class="row"><span class="grow meta">파일에서 이 시간대만 찾는 중이에요…</span></div>'
+    : tl.state === 'error' ? `<div class="row"><span class="grow form-error" style="padding:0">${esc(tl.message)}</span></div>`
+    : tl.state === 'none' ? `<div class="row"><span class="grow">${who}에서 방문 ${tl.count}곳을 봤지만 이 시간대 기록이 없어요. 이럴 땐 위치 근거를 넣지 않고 사람이 직접 다뤄요.</span></div>`
+    : `<div class="row"><span class="grow"><span class="meta" style="display:block">${who}에서 방문 ${tl.count}곳 중 이 시간대만 봤어요</span><b>${esc(tl.summary)}</b></span></div>`;
+  return `<section class="group"><h3 class="group-label"><span>위치 근거는 이렇게 만들었어요</span><span>Google 지도 타임라인</span></h3>
+      <div class="list"><p style="padding:14px 16px">민수는 이의를 낼 때 휴대폰 Google 지도의 타임라인 파일을 골랐어요. 비서는 그 파일에서 2차 바 시간대(${kstTime(from)}~${kstTime(until)})만 읽고 한 줄로 보냈어요. 파일과 좌표는 보내지 않았어요.</p>${result}</div>
+      <div class="actions" style="align-items:center;margin-top:8px"><button class="btn secondary sm" data-action="timeline-sample">민수의 샘플 파일로 확인</button>
+        <label class="text-btn" style="cursor:pointer">내 타임라인 파일로 해 보기<input type="file" accept=".json,application/json" data-timeline-demo hidden></label></div>
+    </section>`;
+}
+
 function disputeSheet() {
   const e = byId(DISPUTE.expense);
   const receipt = e.items.map((it) => `<div class="row" style="--inset:16px"><span class="meta num" style="width:44px">${it.time}</span><span class="grow">${esc(it.name)} ×${it.qty}</span><span class="num">${yen(it.qty * it.unit)}</span></div>`).join('');
@@ -593,6 +628,7 @@ function disputeSheet() {
           <p class="privacy">영수증의 주문 시각을 근거로 함께 보냈어요.</p></div>
       </div>
       <section class="group"><h3 class="group-label"><span>영수증 · 주문 시각</span><span>${esc(DISPUTE.by)} ${DISPUTE.leftAt} 귀가</span></h3><div class="list">${receipt}</div></section>
+      ${timelineSection(e)}
       ${action}`,
   };
 }
@@ -676,6 +712,11 @@ document.addEventListener('click', (e) => {
   if (el.dataset.action === 'close-log') return logPop.close();
   if (logPop.isOpen) logPop.close(false); // 기록 패널 안의 버튼은 패널을 닫고 진행한다
   act(el.dataset.action, el.dataset);
+});
+
+document.addEventListener('change', (e) => {
+  const file = e.target.matches?.('input[data-timeline-demo]') && e.target.files?.[0];
+  if (file) checkTimeline(async () => JSON.parse(await file.text()), 'mine');
 });
 
 document.addEventListener('submit', (e) => {
