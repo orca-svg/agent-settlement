@@ -437,3 +437,14 @@ export function nextAfterLogin(search) {
   const next = new URLSearchParams(search).get('next') ?? '';
   return /^room\.html\?(room|invite)=[A-Za-z0-9_-]{1,64}$/.test(next) ? next : null;
 }
+
+// 내 계정의 로그인으로 돌아온 까닭(탈퇴 ?deleted=1, 서버가 로그인을 거절해 로그아웃 ?expired=1 — auth.js reloginHref).
+// 로그인 버튼 바로 아래에 띄울 한 줄과, 새로고침해도 다시 뜨지 않게 그 표시만 뺀 주소(보던 방 next는 남긴다)를 준다
+const LOGIN_NOTICES = { deleted: '계정을 지웠어요. 함께 정산한 금액은 익명 기록으로 남아요.', expired: '로그인이 만료돼 로그아웃했어요. 다시 로그인해 주세요.' };
+export function loginNotice(search) {
+  const params = new URLSearchParams(search);
+  const key = Object.keys(LOGIN_NOTICES).find((k) => params.has(k));
+  for (const k of Object.keys(LOGIN_NOTICES)) params.delete(k);
+  const rest = String(params);
+  return { text: key ? LOGIN_NOTICES[key] : '', search: rest && `?${rest}` };
+}

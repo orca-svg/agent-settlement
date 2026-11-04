@@ -3,7 +3,7 @@
 //   setCurrentUid()는 명시적인 비운영 시드 모드에서만 동작한다.
 //   #3 Firestore: subscribeRoom()은 서버가 Firestore면 onSnapshot, 아니면 폴링(호출 방식은 같다)
 import { API_BASE } from './api.js';
-import { initAuth, currentUser, authOptions, token } from './auth.js';
+import { initAuth, currentUser, authOptions, token, sessionRejected } from './auth.js';
 
 const UID_KEY = 'agent-settlement.uid';
 
@@ -36,6 +36,9 @@ export async function api(path, { method = 'GET', body, signal, keepalive = fals
     keepalive, // 송금 앱으로 넘어가 페이지가 숨어도 요청이 끝나게
   });
   const json = await res.json().catch(() => ({}));
+  // 보낸 로그인을 서버가 거절했으면(401) 이 기기의 로그인을 정리하고 다시 로그인하러 간다(auth.js sessionRejected).
+  // 로그인 없이 받은 401(개발용 시드에서 아직 누구인지 모를 때)이나 429·500 같은 다른 오류는 로그인과 상관없다
+  if (res.status === 401 && idToken) await sessionRejected().catch(() => {});
   if (!res.ok) throw Object.assign(new Error(json.error || `HTTP ${res.status}`), { status: res.status });
   return json;
 }

@@ -2,7 +2,7 @@
 // 프로필 화면은 왼쪽 위 '내 방'(바꾼 것은 버림)과 오른쪽 위 '저장'(저장하고 내 방으로)으로 나간다. 브라우저 뒤로도 저장하지 않는다
 import { initAuth, currentUser, login, logout } from './auth.js';
 import { api } from './room-api.js';
-import { esc, avatarHtml, CHEVRON, GOOGLE_G, nextAfterLogin, mountSegs } from './ui.js';
+import { esc, avatarHtml, CHEVRON, GOOGLE_G, nextAfterLogin, loginNotice, mountSegs } from './ui.js';
 import { profileFormHtml, mountProfileForm, initial } from './profile-form.js';
 import { inviteTokenFrom, joinLinkHtml } from './join-link.js';
 import { defaultsHtml, defaultsBody } from './agent-defaults.js';
@@ -33,10 +33,11 @@ const demoRows = (label, dev) => `<section class="group"><h2 class="group-label"
     ${dev ? linkRow('room.html', '개발용 방 열기', '시드 신원으로 실제 방 화면을 시험해요') : ''}
   </div></section>`;
 
-// 탈퇴하면 로그아웃하고 이 화면의 로그인으로 돌아와 결과를 버튼 바로 아래에 알린다
+// 탈퇴하거나 서버가 로그인을 거절해 로그아웃하면(auth.js sessionRejected) 이 화면의 로그인으로 돌아와 까닭을 버튼 바로 아래에 알린다
 const DELETED = 'account.html?deleted=1';
-let notice = new URLSearchParams(location.search).has('deleted') ? '계정을 지웠어요. 함께 정산한 금액은 익명 기록으로 남아요.' : ''; // 화면을 옮긴 뒤 그 화면에 띄울 한 줄
-if (notice) history.replaceState(null, '', location.pathname); // 새로고침해도 다시 뜨지 않게
+const arrived = loginNotice(location.search);
+let notice = arrived.text; // 화면을 옮긴 뒤 그 화면에 띄울 한 줄
+if (notice) history.replaceState(null, '', location.pathname + arrived.search); // 새로고침해도 다시 뜨지 않게. 보던 방(next)은 남긴다
 const onProfile = () => ['#profile', '#agent'].includes(location.hash); // #agent: 같은 화면의 내 비서 기본 설정으로 내려간다(방의 '기본 설정 바꾸기')
 function openProfile() {
   history.pushState({ view: 'profile' }, '', '#profile');
