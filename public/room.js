@@ -1099,7 +1099,7 @@ function invoiceLinesHtml(inv, dd, motion = '') {
         ${mine == null ? '' : `<span class="end"><span class="amount">${won(mine)}</span></span>`}`;
     if (!dd) return `<div class="row">${body}</div>`;
     const claim = on ? `<div class="row claim-row"><textarea data-claim="${esc(exp.id)}" rows="2" maxlength="200" aria-label="‘${esc(exp.title)}’에서 맞지 않는 점" placeholder="맞지 않는 점(비워도 보낼 수 있어요)">${esc(dd.picks[exp.id])}</textarea></div>` : '';
-    const mark = `<span class="pick${state.justPicked === exp.id ? ' just' : ''}" aria-hidden="true">${on ? ICON_DONE : '<span class="choice-empty"></span>'}</span>`;
+    const mark = `<span class="sel-mark${state.justPicked === exp.id ? ' just' : ''}" aria-hidden="true">${on ? ICON_DONE : '<span class="choice-empty"></span>'}</span>`;
     return `<button type="button" class="row pickable" data-action="dispute-toggle" data-id="${esc(exp.id)}" aria-pressed="${on}">${mark}${body}</button>${claim}`;
   };
   const note = dd ? `<p class="group-note">고른 지출은 중재 비서가 양쪽 근거로 다시 나눠요. 떠난 시각이 있으면 그 뒤에 시킨 메뉴는 내 몫에서 빠져요.</p>
