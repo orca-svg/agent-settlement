@@ -479,6 +479,17 @@ export function nextAfterLogin(search) {
   return /^room\.html\?(room|invite)=[A-Za-z0-9_-]{1,64}$/.test(next) ? next : null;
 }
 
+// 방에서 내 계정으로 갈 때 돌아올 방을 주소에 싣는다(사용자 테스트 11/5: 기본 설정을 저장하고 뒤로를 누르면
+// 방 목록이 아니라 원래 있던 방으로 돌아갈 줄 알았다). sheet: 돌아가서 다시 열 시트('agent'만)
+export const accountHref = (roomId, hash, sheet = '') => `account.html?from=${encodeURIComponent(roomId)}${sheet ? `&sheet=${sheet}` : ''}#${hash}`;
+// 내 계정의 왼쪽 위 뒤로가 갈 방. 다른 사이트로 넘기지 않게 이 서비스의 방 주소만 만든다
+export function backToRoom(search) {
+  const params = new URLSearchParams(search);
+  const id = params.get('from') ?? '';
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
+  return { id, href: `room.html?room=${id}${params.get('sheet') === 'agent' ? '&sheet=agent' : ''}` };
+}
+
 // 청구서의 지출별 내 몫(사용자 테스트 11/5: "청구서가 무엇을 포함하는지 몰라 맞는지 모르겠다").
 // 청구서에는 합계만 있으므로, 서버와 같은 계산(core.js shares)으로 방의 지출을 나눠 내 몫이 있는 지출만 고른다. 합은 청구서의 내 몫과 같다
 export function invoiceRows(inv, room, expenses) {
